@@ -14,6 +14,8 @@ OPCIONES = {'brand': {'otros': 'Otros'},
             'product_type': {'coffee maker': 'Cafetera', 'hair dryer': 'Secador de cabello', 'headphones': 'Audífonos', 'iron': 'Plancha', 'kettle': 'Hervidor', 'laptop': 'Portátil', 'printer': 'Impresora', 'vacuum': 'Aspiradora', 'smartphone': 'Celular inteligente', 'tablet': 'Tableta', 'sewing machine': 'Máquina de coser', 'sin dato': 'Sin dato'},
             'top_failure': {'screen': 'Pantalla', 'battery': 'Batería', 'connectivity': 'Conectividad', 'electrical': 'Eléctrica', 'heating': 'Sobrecalentamiento', 'mechanical': 'Mecánica', 'motor': 'Motor', 'physical': 'Daño físico', 'software': 'Software'}}
 GRUPOS = {}
+# Solo mostrar los equipos que repara Technicell.
+PERMITIDOS = {'product_type': ['smartphone', 'tablet', 'laptop']}
 AVISO = 'Estimación del modelo para fines educativos. El técnico realiza la evaluación final.'
 
 # Cargar el paquete entrenado en Colab.
@@ -38,7 +40,8 @@ with st.form('caso'):
         campo = CAMPOS.get(pista, {'tipo': 'numero'})
         texto = ETIQUETAS.get(pista, pista.replace('_', ' ').capitalize())
         if campo['tipo'] == 'opciones':
-            valores[pista] = st.selectbox(texto, campo['opciones'],
+            opciones = [o for o in campo['opciones'] if o in PERMITIDOS.get(pista, campo['opciones'])]
+            valores[pista] = st.selectbox(texto, opciones,
                 format_func=lambda v, p=pista: str(OPCIONES.get(p, {}).get(v, v)))
         elif campo.get('entero', True):
             valores[pista] = st.number_input(texto, min_value=int(campo.get('min', 0)),
